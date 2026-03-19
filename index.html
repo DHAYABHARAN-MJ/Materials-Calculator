@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BuildClear — Material Output Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f0f2f5;
+  --white:#ffffff;
+  --card:#ffffff;
+  --border:#e2e6ed;
+  --dark:#1a1f2e;
+  --dark2:#2d3448;
+  --green:#1a9e5c;
+  --green-light:#e8f8f0;
+  --green-border:#b8e8d0;
+  --blue:#2563eb;
+  --blue-light:#eff6ff;
+  --amber:#d97706;
+  --amber-light:#fffbeb;
+  --purple:#7c3aed;
+  --purple-light:#f5f3ff;
+  --red:#dc2626;
+  --red-light:#fef2f2;
+  --slate:#64748b;
+  --font:'Outfit',sans-serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+body{font-family:var(--font);background:var(--bg);color:var(--dark);min-height:100vh;}
+
+/* HEADER */
+header{
+  background:var(--dark);
+  padding:1rem 2rem;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.logo{font-size:1.1rem;font-weight:800;color:#fff;letter-spacing:-0.02em;}
+.logo span{color:#34d399;}
+.header-tag{
+  font-size:0.72rem;font-weight:600;color:#94a3b8;
+  text-transform:uppercase;letter-spacing:0.1em;
+}
+
+/* PAGE */
+.page{max-width:960px;margin:0 auto;padding:2rem 1.5rem;}
+
+.page-title{
+  font-size:1.5rem;font-weight:800;color:var(--dark);
+  letter-spacing:-0.02em;margin-bottom:0.3rem;
+}
+.page-sub{font-size:0.88rem;color:var(--slate);margin-bottom:2rem;}
+
+/* INPUT CARD */
+.input-card{
+  background:var(--white);border:1px solid var(--border);
+  border-radius:16px;margin-bottom:1.5rem;
+  box-shadow:0 1px 4px rgba(0,0,0,0.05);
+}
+.card-head{
+  padding:1.1rem 1.5rem;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:0.75rem;
+}
+.ch-icon{
+  width:36px;height:36px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;flex-shrink:0;
+}
+.ch-title{font-size:0.92rem;font-weight:700;color:var(--dark);}
+.ch-sub{font-size:0.72rem;color:var(--slate);margin-top:1px;}
+.card-body{padding:1.5rem;}
+
+/* MATERIAL INPUT ROWS */
+.mat-row{
+  display:grid;grid-template-columns:2fr 1fr auto;
+  align-items:center;gap:1rem;
+  padding:1rem 1.25rem;
+  border:1.5px solid var(--border);
+  border-radius:12px;
+  margin-bottom:0.75rem;
+  background:var(--bg);
+  transition:border-color 0.2s,background 0.2s;
+}
+.mat-row:last-child{margin-bottom:0;}
+.mat-row:focus-within{border-color:var(--green);background:#fff;}
+
+.mat-info{display:flex;align-items:center;gap:0.75rem;}
+.mat-emoji{font-size:1.4rem;}
+.mat-name{font-size:0.88rem;font-weight:600;color:var(--dark);}
+.mat-hint{font-size:0.7rem;color:var(--slate);margin-top:1px;}
+
+.input-wrap{
+  display:flex;align-items:center;
+  background:#fff;border:1.5px solid var(--border);
+  border-radius:9px;overflow:hidden;
+  transition:border-color 0.2s;
+}
+.mat-row:focus-within .input-wrap{border-color:var(--green);}
+.mat-input{
+  width:100%;padding:0.6rem 0.75rem;
+  border:none;outline:none;
+  font-family:var(--mono);font-size:0.95rem;font-weight:500;
+  color:var(--dark);background:transparent;
+  text-align:right;
+}
+.mat-unit{
+  padding:0.6rem 0.75rem 0.6rem 0;
+  font-size:0.72rem;font-weight:700;color:var(--slate);
+  white-space:nowrap;
+}
+
+.mat-clear{
+  width:30px;height:30px;border-radius:8px;
+  background:none;border:none;cursor:pointer;
+  color:var(--slate);font-size:1rem;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.15s;flex-shrink:0;
+}
+.mat-clear:hover{background:var(--red-light);color:var(--red);}
+
+/* CALCULATE BTN */
+.calc-btn{
+  width:100%;padding:0.95rem;border-radius:12px;
+  background:var(--dark);color:#fff;border:none;
+  font-family:var(--font);font-size:1rem;font-weight:700;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:0.6rem;
+  transition:all 0.2s;letter-spacing:0.01em;
+  margin-top:1.25rem;
+}
+.calc-btn:hover{background:var(--green);transform:translateY(-2px);box-shadow:0 6px 20px rgba(26,158,92,0.3);}
+
+/* DIVIDER */
+.divider{
+  display:flex;align-items:center;gap:1rem;margin:1.5rem 0;
+}
+.divider-line{flex:1;height:1px;background:var(--border);}
+.divider-label{
+  font-size:0.72rem;font-weight:700;color:var(--slate);
+  text-transform:uppercase;letter-spacing:0.1em;
+  white-space:nowrap;
+}
+
+/* RESULTS */
+.results-section{display:none;}
+.results-section.show{display:block;animation:fadeUp 0.4s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* TOTAL INPUT SUMMARY */
+.total-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--dark);border-radius:12px;padding:1rem 1.5rem;
+  margin-bottom:1.5rem;
+  flex-wrap:wrap;gap:0.75rem;
+}
+.total-bar-item{text-align:center;}
+.tbi-val{font-family:var(--mono);font-size:1.3rem;font-weight:500;color:#fff;letter-spacing:-0.02em;}
+.tbi-label{font-size:0.65rem;color:#94a3b8;text-transform:uppercase;letter-spacing:0.07em;margin-top:2px;}
+.tbi-divider{width:1px;height:36px;background:#334155;}
+
+/* OUTPUT PRODUCTS GRID */
+.products-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;
+  margin-bottom:1rem;
+}
+
+.prod-card{
+  background:var(--white);border:1.5px solid var(--border);
+  border-radius:14px;padding:1.25rem;
+  transition:all 0.2s;
+  position:relative;overflow:hidden;
+}
+.prod-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,0.08);}
+.prod-card::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  border-radius:14px 14px 0 0;
+}
+.prod-card.green::after{background:var(--green);}
+.prod-card.blue::after{background:var(--blue);}
+.prod-card.amber::after{background:var(--amber);}
+.prod-card.purple::after{background:var(--purple);}
+.prod-card.red::after{background:var(--red);}
+
+.prod-icon{font-size:1.6rem;margin-bottom:0.5rem;display:block;}
+.prod-name{font-size:0.82rem;font-weight:700;color:var(--dark);margin-bottom:0.2rem;}
+.prod-source{
+  font-size:0.68rem;color:var(--slate);margin-bottom:0.9rem;
+  line-height:1.4;
+}
+
+.prod-qty-box{
+  border-radius:9px;padding:0.75rem;
+  display:flex;align-items:baseline;gap:0.4rem;
+}
+.prod-qty-box.green{background:var(--green-light);}
+.prod-qty-box.blue{background:var(--blue-light);}
+.prod-qty-box.amber{background:var(--amber-light);}
+.prod-qty-box.purple{background:var(--purple-light);}
+.prod-qty-box.red{background:var(--red-light);}
+
+.prod-qty{
+  font-family:var(--mono);font-size:1.4rem;font-weight:500;
+  letter-spacing:-0.02em;line-height:1;
+}
+.prod-qty.green{color:var(--green);}
+.prod-qty.blue{color:var(--blue);}
+.prod-qty.amber{color:var(--amber);}
+.prod-qty.purple{color:var(--purple);}
+.prod-qty.red{color:var(--red);}
+
+.prod-unit{font-size:0.72rem;font-weight:600;color:var(--slate);}
+
+/* FORMULA NOTE */
+.formula-note{
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:10px;padding:0.9rem 1.1rem;
+  font-size:0.75rem;color:var(--slate);
+  line-height:1.6;margin-top:1rem;
+}
+.formula-note strong{color:var(--dark);}
+
+/* RESET */
+.reset-row{display:flex;justify-content:flex-end;margin-top:1rem;}
+.reset-btn{
+  padding:0.55rem 1.2rem;border-radius:8px;
+  background:none;border:1.5px solid var(--border);
+  font-family:var(--font);font-size:0.8rem;font-weight:600;
+  color:var(--slate);cursor:pointer;transition:all 0.2s;
+}
+.reset-btn:hover{border-color:var(--red);color:var(--red);}
+
+/* ZERO WARNING */
+.zero-warn{
+  background:var(--amber-light);border:1px solid #fcd34d;
+  border-radius:8px;padding:0.6rem 1rem;
+  font-size:0.78rem;color:var(--amber);font-weight:500;
+  margin-top:0.75rem;display:none;
+}
+
+@media(max-width:700px){
+  .products-grid{grid-template-columns:repeat(2,1fr);}
+  .mat-row{grid-template-columns:1fr 1fr auto;}
+  .mat-hint{display:none;}
+  .total-bar{justify-content:center;}
+  .tbi-divider{display:none;}
+}
+@media(max-width:480px){
+  .products-grid{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Build<span>Clear</span></div>
+  <div class="header-tag">C&D Waste Output Calculator</div>
+</header>
+
+<div class="page">
+
+  <div class="page-title">Material Output Calculator</div>
+  <div class="page-sub">Enter the weight of each recovered material — get instant output product estimates.</div>
+
+  <!-- INPUT CARD -->
+  <div class="input-card">
+    <div class="card-head">
+      <div class="ch-icon" style="background:#e8f8f0;border:1px solid #b8e8d0;">⚖️</div>
+      <div>
+        <div class="ch-title">Enter Recovered Material Weights</div>
+        <div class="ch-sub">Input the actual weight of each material extracted from C&D waste</div>
+      </div>
+    </div>
+    <div class="card-body">
+
+      <!-- Fine Aggregate -->
+      <div class="mat-row">
+        <div class="mat-info">
+          <span class="mat-emoji">🏖️</span>
+          <div>
+            <div class="mat-name">Fine Aggregate</div>
+            <div class="mat-hint">Crushed sand-size particles from concrete/masonry</div>
+          </div>
+        </div>
+        <div class="input-wrap">
+          <input class="mat-input" type="number" id="fine" placeholder="0.00" min="0" step="0.1" oninput="liveCalc()"/>
+          <span class="mat-unit">Tonnes</span>
+        </div>
+        <button class="mat-clear" onclick="clearField('fine')" title="Clear">✕</button>
+      </div>
+
+      <!-- Coarse Aggregate -->
+      <div class="mat-row">
+        <div class="mat-info">
+          <span class="mat-emoji">🪨</span>
+          <div>
+            <div class="mat-name">Coarse Aggregate</div>
+            <div class="mat-hint">Crushed stone/gravel-size particles from demolition</div>
+          </div>
+        </div>
+        <div class="input-wrap">
+          <input class="mat-input" type="number" id="coarse" placeholder="0.00" min="0" step="0.1" oninput="liveCalc()"/>
+          <span class="mat-unit">Tonnes</span>
+        </div>
+        <button class="mat-clear" onclick="clearField('coarse')" title="Clear">✕</button>
+      </div>
+
+      <!-- Steel / Rebar -->
+      <div class="mat-row">
+        <div class="mat-info">
+          <span class="mat-emoji">🔩</span>
+          <div>
+            <div class="mat-name">Steel / Rebar</div>
+            <div class="mat-hint">Recovered metal bars and structural steel</div>
+          </div>
+        </div>
+        <div class="input-wrap">
+          <input class="mat-input" type="number" id="steel" placeholder="0.00" min="0" step="0.1" oninput="liveCalc()"/>
+          <span class="mat-unit">Tonnes</span>
+        </div>
+        <button class="mat-clear" onclick="clearField('steel')" title="Clear">✕</button>
+      </div>
+
+      <!-- Sand -->
+      <div class="mat-row">
+        <div class="mat-info">
+          <span class="mat-emoji">🟡</span>
+          <div>
+            <div class="mat-name">Recycled Sand</div>
+            <div class="mat-hint">Fine recycled sand from excavation & plaster</div>
+          </div>
+        </div>
+        <div class="input-wrap">
+          <input class="mat-input" type="number" id="sand" placeholder="0.00" min="0" step="0.1" oninput="liveCalc()"/>
+          <span class="mat-unit">Tonnes</span>
+        </div>
+        <button class="mat-clear" onclick="clearField('sand')" title="Clear">✕</button>
+      </div>
+
+      <!-- Gravel -->
+      <div class="mat-row">
+        <div class="mat-info">
+          <span class="mat-emoji">🪵</span>
+          <div>
+            <div class="mat-name">Gravel</div>
+            <div class="mat-hint">Coarse gravel particles from rubble processing</div>
+          </div>
+        </div>
+        <div class="input-wrap">
+          <input class="mat-input" type="number" id="gravel" placeholder="0.00" min="0" step="0.1" oninput="liveCalc()"/>
+          <span class="mat-unit">Tonnes</span>
+        </div>
+        <button class="mat-clear" onclick="clearField('gravel')" title="Clear">✕</button>
+      </div>
+
+      <div class="zero-warn" id="zero-warn">⚠️ Please enter at least one material weight to calculate.</div>
+
+      <button class="calc-btn" onclick="calculate()">
+        ⚡ Calculate Output Products
+      </button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="results-section" id="results">
+
+    <!-- Summary bar -->
+    <div class="total-bar" id="total-bar"></div>
+
+    <div class="input-card">
+      <div class="card-head">
+        <div class="ch-icon" style="background:#eff6ff;border:1px solid #bfdbfe;">🏭</div>
+        <div>
+          <div class="ch-title">Output Products You Can Make</div>
+          <div class="ch-sub">Calculated from the material weights you entered</div>
+        </div>
+      </div>
+      <div class="card-body" style="padding-bottom:1rem;">
+        <div class="products-grid" id="products-grid"></div>
+
+        <div class="formula-note" id="formula-note"></div>
+
+        <div class="reset-row">
+          <button class="reset-btn" onclick="resetAll()">↺ Clear & Recalculate</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+const PRODUCTS = [
+  {
+    id:'bricks',
+    name:'Conventional Bricks',
+    icon:'🧱',
+    color:'green',
+    source:'Fine Aggregate + Coarse Aggregate',
+    // 1T fine → 380 bricks, 1T coarse → 220 bricks
+    formula: m => Math.floor(m.fine * 380 + m.coarse * 220),
+    unit:'bricks',
+    formulaText: '1T Fine Agg → ~380 bricks &nbsp;|&nbsp; 1T Coarse Agg → ~220 bricks'
+  },
+  {
+    id:'flyash',
+    name:'Fly Ash Bricks',
+    icon:'🟫',
+    color:'amber',
+    source:'Fine Aggregate + Recycled Sand',
+    formula: m => Math.floor(m.fine * 420 + m.sand * 340),
+    unit:'bricks',
+    formulaText: '1T Fine Agg → ~420 bricks &nbsp;|&nbsp; 1T Sand → ~340 bricks'
+  },
+  {
+    id:'paving',
+    name:'Paving Tiles',
+    icon:'🔲',
+    color:'blue',
+    source:'Coarse Aggregate + Gravel',
+    formula: m => Math.floor(m.coarse * 90 + m.gravel * 65),
+    unit:'tiles (30×30cm)',
+    formulaText: '1T Coarse Agg → ~90 tiles &nbsp;|&nbsp; 1T Gravel → ~65 tiles'
+  },
+  {
+    id:'road',
+    name:'Road Sub-base',
+    icon:'🛣️',
+    color:'purple',
+    source:'Coarse Aggregate + Gravel + Sand',
+    formula: m => +((m.coarse + m.gravel + m.sand) * 0.92).toFixed(2),
+    unit:'tonnes usable',
+    formulaText: '(Coarse + Gravel + Sand) × 92% usability factor'
+  },
+  {
+    id:'mortar',
+    name:'Mortar / Plaster',
+    icon:'🪣',
+    color:'red',
+    source:'Fine Aggregate + Recycled Sand',
+    formula: m => +((m.fine * 0.65 + m.sand * 0.55)).toFixed(2),
+    unit:'tonnes',
+    formulaText: '1T Fine Agg → 0.65T mortar &nbsp;|&nbsp; 1T Sand → 0.55T mortar'
+  },
+];
+
+function getVals(){
+  return {
+    fine:   parseFloat(document.getElementById('fine').value)  || 0,
+    coarse: parseFloat(document.getElementById('coarse').value)|| 0,
+    steel:  parseFloat(document.getElementById('steel').value) || 0,
+    sand:   parseFloat(document.getElementById('sand').value)  || 0,
+    gravel: parseFloat(document.getElementById('gravel').value)|| 0,
+  };
+}
+
+function clearField(id){
+  document.getElementById(id).value = '';
+  liveCalc();
+}
+
+function liveCalc(){
+  // just hide warn if user is typing
+  document.getElementById('zero-warn').style.display = 'none';
+}
+
+function calculate(){
+  const m = getVals();
+  const total = m.fine + m.coarse + m.steel + m.sand + m.gravel;
+
+  if(total <= 0){
+    document.getElementById('zero-warn').style.display = 'block';
+    return;
+  }
+
+  // Summary bar
+  const names = {fine:'Fine Agg',coarse:'Coarse Agg',steel:'Steel',sand:'Sand',gravel:'Gravel'};
+  let barHtml = '';
+  for(const [k,v] of Object.entries(m)){
+    if(v > 0){
+      barHtml += `
+        <div class="total-bar-item">
+          <div class="tbi-val">${v}</div>
+          <div class="tbi-label">${names[k]} (T)</div>
+        </div>
+        <div class="tbi-divider"></div>`;
+    }
+  }
+  barHtml += `
+    <div class="total-bar-item">
+      <div class="tbi-val" style="color:#34d399">${total.toFixed(2)}</div>
+      <div class="tbi-label">Total Input (T)</div>
+    </div>`;
+  document.getElementById('total-bar').innerHTML = barHtml;
+
+  // Products grid
+  let gridHtml = '';
+  let noteLines = [];
+  PRODUCTS.forEach(p => {
+    const qty = p.formula(m);
+    const display = typeof qty === 'number' && qty >= 1000
+      ? qty.toLocaleString()
+      : qty;
+    if(qty > 0){
+      gridHtml += `
+        <div class="prod-card ${p.color}">
+          <span class="prod-icon">${p.icon}</span>
+          <div class="prod-name">${p.name}</div>
+          <div class="prod-source">From: ${p.source}</div>
+          <div class="prod-qty-box ${p.color}">
+            <div class="prod-qty ${p.color}">${display}</div>
+            <div class="prod-unit">${p.unit}</div>
+          </div>
+        </div>`;
+      noteLines.push(`<strong>${p.icon} ${p.name}:</strong> ${p.formulaText}`);
+    }
+  });
+
+  if(!gridHtml){
+    gridHtml = `<div style="grid-column:1/-1;text-align:center;color:var(--slate);padding:2rem;font-size:0.85rem;">
+      No output products could be calculated from the entered materials.</div>`;
+  }
+
+  document.getElementById('products-grid').innerHTML = gridHtml;
+  document.getElementById('formula-note').innerHTML =
+    '<strong>📐 Calculation basis:</strong><br>' + noteLines.join('<br>');
+
+  const res = document.getElementById('results');
+  res.classList.add('show');
+  res.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function resetAll(){
+  ['fine','coarse','steel','sand','gravel'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('results').classList.remove('show');
+  document.getElementById('zero-warn').style.display = 'none';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
